@@ -2,7 +2,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from "moti
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Download } from "lucide-react";
 import heroChar from "@/assets/hero-character.png";
-import { Hero3DCanvas } from "./Scene3D";
+import { studio } from "@/components/studio/studioStore";
 import { StickerBadge } from "./StickerBadge";
 import { HandArrow, HandUnderline, TapeStrip } from "./HumanTouch";
 
@@ -43,7 +43,7 @@ function Typewriter() {
     <span className="font-mono text-sm">
       <span className="select-none text-[#57554e]/60">~/alish $ </span>
       <span className="font-semibold text-[#2563eb]">{text}</span>
-      <span className="ml-0.5 inline-block h-[1.1em] w-[7px] animate-pulse bg-[#e85d2f] align-middle" />
+      <span className="ml-0.5 inline-block h-[1.1em] w-[7px] animate-pulse bg-[#d95d39] align-middle" />
     </span>
   );
 }
@@ -91,14 +91,14 @@ export function Hero() {
     >
       <motion.div
         style={{ y: heroY, opacity: heroOpacity }}
-        className="mx-auto grid w-full max-w-6xl items-center gap-16 lg:grid-cols-12"
+        className="studio-column grid w-full items-center gap-16"
       >
         {/* LEFT COLUMN */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 lg:col-span-7"
+          className="relative z-10"
         >
           {/* Handwritten personal margin note */}
           <div className="mb-5 flex items-center gap-2">
@@ -106,7 +106,7 @@ export function Hero() {
             <span className="font-hand text-2xl font-semibold text-[#57554e] -rotate-1">
               Hey! Welcome to my corner of the web
             </span>
-            <HandArrow className="h-7 w-12 translate-y-2 text-[#e85d2f]" color="#e85d2f" />
+            <HandArrow className="h-7 w-12 translate-y-2 text-[#d95d39]" color="#d95d39" />
           </div>
 
           {/* Editorial Headline */}
@@ -114,7 +114,7 @@ export function Hero() {
             <span>Hi, I'm </span>
             <span className="font-editorial relative inline-block font-normal italic text-[#141413] text-[1.12em]">
               Alish Sahdev
-              <HandUnderline className="absolute -bottom-1 left-0 h-3" color="#e85d2f" />
+              <HandUnderline className="absolute -bottom-1 left-0 h-3" color="#d95d39" />
             </span>
           </h1>
 
@@ -138,7 +138,7 @@ export function Hero() {
               whileHover={{ y: -2 }}
               whileTap={{ y: 1 }}
               data-cursor-hover
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#141413] px-6 py-3.5 text-sm font-semibold text-[#faf9f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#e85d2f]"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#141413] px-6 py-3.5 text-sm font-semibold text-[#faf8f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#d95d39]"
             >
               <span>Explore Work</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -157,6 +157,20 @@ export function Hero() {
               <span>Resume.pdf</span>
             </motion.a>
           </div>
+
+          {/* Desk easter egg: the 3D mug is clickable; this button is the keyboard-friendly twin. */}
+          <button
+            type="button"
+            onClick={() => studio.sip()}
+            data-cursor-hover
+            className="mt-6 hidden items-center gap-2 font-hand text-xl font-semibold text-[#57554e] transition-colors hover:text-[#d95d39] lg:inline-flex"
+          >
+            <span>☕</span>
+            <span className="underline decoration-[#d95d39]/40 decoration-dashed underline-offset-4">
+              psst, click the coffee mug on my desk
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
 
           {/* Crisp Hairline Architectural Stats */}
           <div className="mt-12 grid max-w-lg grid-cols-3 border-t border-b border-[#141413]/10 py-5">
@@ -182,21 +196,16 @@ export function Hero() {
           </div>
         </motion.div>
 
-        {/* RIGHT COLUMN: 3D POLAROID STUDIO BADGE + CAD POLYHEDRON */}
+        {/* Polaroid badge for small screens; on desktop the 3D studio diorama takes this spot. */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex h-[470px] items-center justify-center lg:col-span-5 lg:h-[540px]"
+          className="relative flex h-[470px] items-center justify-center lg:hidden"
           style={{ perspective: "1200px" }}
           onMouseMove={tilt.onMouseMove}
           onMouseLeave={tilt.onMouseLeave}
         >
-          {/* Real-time 3D CAD Geometry behind Polaroid */}
-          <div className="pointer-events-none absolute -inset-12">
-            <Hero3DCanvas className="h-full w-full" />
-          </div>
-
           <motion.div
             style={{
               rotateX: tilt.rotateX,

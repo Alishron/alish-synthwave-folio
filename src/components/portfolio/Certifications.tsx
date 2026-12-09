@@ -32,7 +32,7 @@ const certs: Cert[] = [
 export function Certifications() {
   return (
     <section id="certifications" className="relative px-6 py-28">
-      <div className="mx-auto max-w-6xl">
+      <div className="studio-column">
         <SectionHeading
           index="06"
           eyebrow="Credentials"
@@ -44,7 +44,7 @@ export function Certifications() {
           {certs.map((c, i) => {
             const cardContent = (
               <>
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf9f5]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf8f5]">
                   <Award className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export function Certifications() {
                   </div>
                 </div>
                 {c.url && (
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#57554e] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#e85d2f]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#57554e] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#d95d39]" />
                 )}
               </>
             );

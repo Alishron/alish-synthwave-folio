@@ -28,7 +28,7 @@ export function SectionHeading({
           align === "center" ? "justify-center" : ""
         }`}
       >
-        {index && <span className="font-semibold text-[#e85d2f]">{index}</span>}
+        {index && <span className="font-semibold text-[#d95d39]">{index}</span>}
         <span className="h-px w-5 bg-[#141413]/20" />
         <span>{eyebrow}</span>
       </div>
@@ -36,7 +36,7 @@ export function SectionHeading({
       <h2 className="font-display text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl">
         {title}{" "}
         {emphasis && (
-          <span className="font-editorial font-normal italic text-[#e85d2f] text-[1.08em]">
+          <span className="font-editorial font-normal italic text-[#d95d39] text-[1.08em]">
             {emphasis}
           </span>
         )}

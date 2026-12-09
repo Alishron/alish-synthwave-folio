@@ -27,7 +27,7 @@ function FloatingInput({
       <label
         className={`pointer-events-none absolute left-4 transition-all ${
           active
-            ? "top-2 text-xs font-semibold text-[#e85d2f]"
+            ? "top-2 text-xs font-semibold text-[#d95d39]"
             : "top-4 text-sm text-[#57554e]"
         }`}
       >
@@ -73,13 +73,13 @@ export function Contact() {
 
   return (
     <section id="contact" className="relative px-6 py-28">
-      <div className="mx-auto max-w-5xl">
+      <div className="studio-column">
         <SectionHeading
           index="07"
           eyebrow="Get in touch"
           title="Let's build something"
           emphasis="memorable."
-          subtitle="Open to internships, collaborations, and ambitious side projects."
+          subtitle="Open to impactful engineering roles, collaborations, and ambitious side projects."
         />
 
         <div className="grid gap-8 md:grid-cols-5">
@@ -99,7 +99,7 @@ export function Contact() {
               whileTap={{ y: 1 }}
               data-cursor-hover
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#141413] px-6 py-4 text-sm font-semibold text-[#faf9f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#e85d2f]"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#141413] px-6 py-4 text-sm font-semibold text-[#faf8f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#d95d39]"
             >
               {sent ? (
                 <>
@@ -151,7 +151,7 @@ export function Contact() {
                   data-cursor-hover
                   className="editorial-card group flex items-center gap-4 rounded-2xl p-4 transition-all hover:border-[#141413]/25"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf9f5]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf8f5]">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

@@ -40,7 +40,7 @@ export function Experience() {
 
   return (
     <section id="experience" className="relative px-6 py-28">
-      <div className="mx-auto max-w-4xl">
+      <div className="studio-column">
         <SectionHeading
           index="03"
           eyebrow="Experience"
@@ -52,7 +52,7 @@ export function Experience() {
           <div className="absolute left-4 top-0 bottom-0 w-px bg-[#141413]/12 md:left-1/2 md:-translate-x-1/2" />
           <motion.div
             style={{ scaleY }}
-            className="absolute left-4 top-0 bottom-0 w-[2px] origin-top bg-[#e85d2f] md:left-1/2 md:-translate-x-1/2"
+            className="absolute left-4 top-0 bottom-0 w-[2px] origin-top bg-[#d95d39] md:left-1/2 md:-translate-x-1/2"
           />
 
           {timeline.map((item, i) => (
@@ -66,7 +66,7 @@ export function Experience() {
                 i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
               }`}
             >
-              <div className="absolute left-4 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[#faf9f5] bg-[#141413] text-[#faf9f5] shadow-md md:left-1/2">
+              <div className="absolute left-4 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[#faf8f5] bg-[#141413] text-[#faf8f5] shadow-md md:left-1/2">
                 <item.Icon className="h-3.5 w-3.5" />
               </div>
 
@@ -80,7 +80,7 @@ export function Experience() {
                     <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563eb]">
                       {item.period}
                     </span>
-                    <span className="font-hand text-lg font-semibold text-[#e85d2f] -rotate-2">
+                    <span className="font-hand text-lg font-semibold text-[#d95d39] -rotate-2">
                       {item.note}
                     </span>
                   </div>

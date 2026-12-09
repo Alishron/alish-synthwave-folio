@@ -1,14 +1,15 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { SectionHeading } from "./SectionHeading";
+import { studio, useStudio } from "@/components/studio/studioStore";
 
 type Category = "All" | "AI & ML" | "Frontend" | "Backend & Mobile" | "Infra";
 
-const skills: { name: string; icon: string; cat: Exclude<Category, "All">; accent: string }[] = [
+export const skills: { name: string; icon: string; cat: Exclude<Category, "All">; accent: string }[] = [
   { name: "Python", icon: "🐍", cat: "AI & ML", accent: "#2563eb" },
   { name: "LangChain", icon: "🦜", cat: "AI & ML", accent: "#15803d" },
   { name: "LangGraph", icon: "🕸️", cat: "AI & ML", accent: "#7c3aed" },
-  { name: "TensorFlow", icon: "🧠", cat: "AI & ML", accent: "#e85d2f" },
+  { name: "TensorFlow", icon: "🧠", cat: "AI & ML", accent: "#d95d39" },
   { name: "OpenCV", icon: "👁️", cat: "AI & ML", accent: "#4f46e5" },
   { name: "ChromaDB", icon: "🧬", cat: "AI & ML", accent: "#0891b2" },
   { name: "FAISS", icon: "🔍", cat: "AI & ML", accent: "#0f766e" },
@@ -30,7 +31,13 @@ const skills: { name: string; icon: string; cat: Exclude<Category, "All">; accen
 const categories: Category[] = ["All", "AI & ML", "Frontend", "Backend & Mobile", "Infra"];
 
 export function Skills() {
-  const [filter, setFilter] = useState<Category>("All");
+  const [filter, setFilterState] = useState<Category>("All");
+  const hoveredSkill = useStudio((s) => s.hoveredSkill);
+  const setFilter = (cat: Category) => {
+    setFilterState(cat);
+    // mirror the filter onto the 3D keyboard: matching keycaps rise, others depress
+    studio.setSkillFilter(cat);
+  };
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -43,8 +50,8 @@ export function Skills() {
 
   return (
     <section ref={sectionRef} id="skills" className="relative px-6 py-28">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div className="studio-column">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end lg:flex-col lg:items-start xl:flex-row xl:items-end">
           <SectionHeading
             index="02"
             eyebrow="Tech Stack"
@@ -54,7 +61,7 @@ export function Skills() {
           />
 
           {/* Category Filter Tabs */}
-          <div className="mb-14 flex flex-wrap gap-1.5 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end">
+          <div className="mb-14 flex flex-wrap gap-1.5 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end lg:self-start xl:self-end">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -62,7 +69,7 @@ export function Skills() {
                 data-cursor-hover
                 className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   filter === cat
-                    ? "bg-[#141413] text-[#faf9f5]"
+                    ? "bg-[#141413] text-[#faf8f5]"
                     : "text-[#57554e] hover:text-[#141413]"
                 }`}
               >
@@ -75,7 +82,7 @@ export function Skills() {
         {/* Interactive 3D Tactile Keycap Grid */}
         <motion.div
           layout
-          className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 md:grid-cols-5"
+          className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4"
           style={{ perspective: 900 }}
         >
           {visibleSkills.map((s, idx) => (
@@ -89,8 +96,14 @@ export function Skills() {
               transition={{ duration: 0.35, delay: (idx % 10) * 0.03 }}
               whileHover={{ y: -4, rotateX: 6 }}
               whileTap={{ y: 2, scale: 0.98 }}
+              onMouseEnter={() => studio.setHoveredSkill(s.name)}
+              onMouseLeave={() => studio.setHoveredSkill(null)}
+              onFocus={() => studio.setHoveredSkill(s.name)}
+              onBlur={() => studio.setHoveredSkill(null)}
               data-cursor-hover
-              className="keycap-3d group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:border-[#141413]/25"
+              className={`keycap-3d group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:border-[#141413]/25 ${
+                hoveredSkill === s.name ? "border-[#d95d39]/60 ring-2 ring-[#d95d39]/25" : ""
+              }`}
             >
               <span
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-base font-bold shadow-xs transition-transform group-hover:scale-110"
@@ -119,11 +132,11 @@ export function Skills() {
             {Array.from({ length: 4 }).map((_, i) => (
               <span key={i} className="flex items-center gap-8 whitespace-nowrap">
                 <span>AI Systems</span>
-                <span className="text-[#e85d2f]">✦</span>
+                <span className="text-[#d95d39]">✦</span>
                 <span>Full-Stack Web</span>
                 <span className="text-[#2563eb]">✦</span>
                 <span>Android & Flutter</span>
-                <span className="text-[#e85d2f]">✦</span>
+                <span className="text-[#d95d39]">✦</span>
                 <span>RAG Pipelines</span>
                 <span className="text-[#2563eb]">✦</span>
               </span>

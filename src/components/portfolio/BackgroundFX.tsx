@@ -15,7 +15,7 @@ export function BackgroundFX() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#faf9f5]">
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#faf8f5]">
       {/* Subtle architectural dot paper */}
       <div className="paper-grid absolute inset-0 opacity-65" />
 
@@ -27,7 +27,7 @@ export function BackgroundFX() {
         <div
           className="h-full w-full rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(232, 93, 47, 0.09), transparent 70%)",
+            background: "radial-gradient(circle, rgba(217, 93, 57, 0.09), transparent 70%)",
             filter: "blur(60px)",
           }}
         />

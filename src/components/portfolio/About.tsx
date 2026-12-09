@@ -52,7 +52,7 @@ export function About() {
 
   return (
     <section id="about" className="relative px-6 py-28">
-      <div className="mx-auto max-w-6xl">
+      <div className="studio-column">
         <SectionHeading
           index="01"
           eyebrow="About Me"
@@ -61,14 +61,14 @@ export function About() {
           subtitle="Engineering at the intersection of intelligence and craft."
         />
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-6">
           {/* Academic & Personal Dossier */}
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.55 }}
-            className="editorial-card flex flex-col justify-between rounded-3xl p-7 lg:col-span-5"
+            className="editorial-card flex flex-col justify-between rounded-3xl p-7"
           >
             <div>
               <div className="flex items-center justify-between border-b border-[#141413]/10 pb-4">
@@ -85,7 +85,7 @@ export function About() {
                     </p>
                   </div>
                 </div>
-                <span className="font-hand text-xl font-bold text-[#e85d2f] -rotate-3">
+                <span className="font-hand text-xl font-bold text-[#d95d39] -rotate-3">
                   class of '26
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function About() {
                 ].map((detail, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-3 rounded-xl bg-[#faf9f5] px-3.5 py-2.5 text-sm font-medium text-[#141413]"
+                    className="flex items-center gap-3 rounded-xl bg-[#faf8f5] px-3.5 py-2.5 text-sm font-medium text-[#141413]"
                   >
                     <detail.icon className="h-4 w-4 shrink-0 text-[#2563eb]" />
                     <span>{detail.text}</span>
@@ -109,7 +109,7 @@ export function About() {
             </div>
 
             {/* Interactive Desk Vibe Selector */}
-            <div className="mt-7 rounded-2xl border border-dashed border-[#141413]/15 bg-[#faf9f5] p-4">
+            <div className="mt-7 rounded-2xl border border-dashed border-[#141413]/15 bg-[#faf8f5] p-4">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#57554e]">
                   Current Desk Mode
@@ -139,7 +139,7 @@ export function About() {
           </motion.div>
 
           {/* 4 Craft Pillars */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+          <div className="grid gap-5 sm:grid-cols-2">
             {pillars.map((p, i) => (
               <motion.div
                 key={p.title}
@@ -153,7 +153,7 @@ export function About() {
               >
                 <div>
                   <div className="mb-5 flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf9f5]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf8f5]">
                       <p.Icon className="h-5 w-5" />
                     </div>
                     <span className="font-mono text-xs font-semibold text-[#57554e]/70">

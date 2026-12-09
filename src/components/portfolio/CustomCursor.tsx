@@ -33,7 +33,7 @@ export function CustomCursor() {
         transition={{ type: "spring", stiffness: 800, damping: 35 }}
       />
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border border-[#141413]/35 bg-[#e85d2f]/5"
+        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border border-[#141413]/35 bg-[#d95d39]/5"
         animate={{
           x: pos.x - (hovering ? 22 : 15),
           y: pos.y - (hovering ? 22 : 15),

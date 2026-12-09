@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 export function HandUnderline({
   className = "",
-  color = "#e85d2f",
+  color = "#d95d39",
 }: {
   className?: string;
   color?: string;

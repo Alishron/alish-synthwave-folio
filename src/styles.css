@@ -40,7 +40,7 @@
   --radius: 1rem;
 
   /* Warm Editorial Archival Paper Palette */
-  --background: #faf9f5;
+  --background: #faf8f5;
   --foreground: #141413;
   --card: #ffffff;
   --card-foreground: #141413;
@@ -53,7 +53,7 @@
   --secondary-foreground: #141413;
   --muted: #f3f1ec;
   --muted-foreground: #57554e;
-  --accent: #e85d2f;
+  --accent: #d95d39;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
@@ -62,7 +62,7 @@
   --ring: #2563eb;
 
   --neon: #2563eb;
-  --cyan-accent: #e85d2f;
+  --cyan-accent: #d95d39;
 }
 
 @layer base {
@@ -84,7 +84,7 @@
   }
 
   ::selection {
-    background: rgba(232, 93, 47, 0.18);
+    background: rgba(217, 93, 57, 0.18);
     color: #141413;
   }
 }
@@ -107,7 +107,7 @@
   }
 
   .glass-strong {
-    background: rgba(250, 249, 245, 0.86);
+    background: rgba(250, 248, 245, 0.86);
     backdrop-filter: blur(20px) saturate(160%);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     border: 1px solid rgba(20, 20, 19, 0.09);
@@ -167,5 +167,64 @@
   }
   75% {
     transform: rotate(0deg);
+  }
+}
+
+/* ───────────── The Daylight Studio: 3D scroll chapters ───────────── */
+
+/* Content column: full width on small screens; on desktop it hugs the left
+   so the persistent 3D workbench owns the right side of the viewport. */
+.studio-column {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .studio-column {
+    max-width: min(54vw, 46rem);
+    margin-left: max(1.5rem, calc(50vw - 38rem));
+    margin-right: auto;
+  }
+}
+
+/* Layout wrappers let the pointer fall through to the canvas (mug, keycaps);
+   interactive elements and cards opt back in. */
+.studio-chapters > section {
+  pointer-events: none;
+}
+
+.studio-chapters > section :is(
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    label,
+    form,
+    [data-cursor-hover],
+    [data-interactive],
+    .editorial-card,
+    .keycap-3d
+  ) {
+  pointer-events: auto;
+}
+
+/* Reduce Motion / Static View */
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

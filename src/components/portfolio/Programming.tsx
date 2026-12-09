@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ExternalLink, Code2, Github, Trophy, Flame, GitBranch } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import { studio } from "@/components/studio/studioStore";
 
 type LeetCodeStats = {
   username: string;
@@ -62,6 +63,12 @@ export function Programming() {
             submissionCount: Number(totalSubmissionEntry?.submissions ?? 0),
             profileUrl: `https://leetcode.com/${LEETCODE_USERNAME}`,
           });
+          studio.setTelemetry({
+            leetcodeSolved: Number(leetcodeData.totalSolved ?? 0),
+            leetcodeEasy: Number(leetcodeData.easySolved ?? 0),
+            leetcodeMedium: Number(leetcodeData.mediumSolved ?? 0),
+            leetcodeHard: Number(leetcodeData.hardSolved ?? 0),
+          });
         }
 
         if (githubResponse.ok) {
@@ -72,6 +79,10 @@ export function Programming() {
             followers: githubData.followers ?? 0,
             following: githubData.following ?? 0,
             profileUrl: `https://github.com/${GITHUB_USERNAME}`,
+          });
+          studio.setTelemetry({
+            githubRepos: githubData.public_repos ?? 0,
+            githubFollowers: githubData.followers ?? 0,
           });
         }
 
@@ -94,8 +105,8 @@ export function Programming() {
 
   return (
     <section id="programming" className="relative px-6 py-28">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div className="studio-column">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end lg:flex-col lg:items-start xl:flex-row xl:items-end">
           <SectionHeading
             index="05"
             eyebrow="Programming"
@@ -105,13 +116,13 @@ export function Programming() {
           />
 
           {/* Physical Switch Tabs */}
-          <div className="mb-14 flex gap-2 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end">
+          <div className="mb-14 flex gap-2 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end lg:self-start xl:self-end">
             <button
               onClick={() => setSelectedTab("leetcode")}
               data-cursor-hover
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                 selectedTab === "leetcode"
-                  ? "bg-[#141413] text-[#faf9f5]"
+                  ? "bg-[#141413] text-[#faf8f5]"
                   : "text-[#57554e] hover:text-[#141413]"
               }`}
             >
@@ -123,7 +134,7 @@ export function Programming() {
               data-cursor-hover
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
                 selectedTab === "github"
-                  ? "bg-[#141413] text-[#faf9f5]"
+                  ? "bg-[#141413] text-[#faf8f5]"
                   : "text-[#57554e] hover:text-[#141413]"
               }`}
             >
@@ -159,7 +170,7 @@ function LeetCodeView({ stats }: { stats: LeetCodeStats }) {
   return (
     <div className="flex items-center justify-center">
       <StudioDisplay3D>
-        <div className="flex h-full w-full flex-col justify-between bg-[#faf9f5] p-6 sm:p-8">
+        <div className="flex h-full w-full flex-col justify-between bg-[#faf8f5] p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-[#141413]/10 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
@@ -170,7 +181,7 @@ function LeetCodeView({ stats }: { stats: LeetCodeStats }) {
                 <p className="font-mono text-[11px] text-[#57554e]">@{stats.username}</p>
               </div>
             </div>
-            <span className="font-hand text-lg font-semibold text-[#e85d2f] -rotate-2">
+            <span className="font-hand text-lg font-semibold text-[#d95d39] -rotate-2">
               problem solving ☕
             </span>
           </div>
@@ -207,7 +218,7 @@ function LeetCodeView({ stats }: { stats: LeetCodeStats }) {
             href={stats.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf9f5] transition hover:bg-[#e85d2f]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf8f5] transition hover:bg-[#d95d39]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             <span>Open LeetCode Profile</span>
@@ -222,7 +233,7 @@ function GitHubView({ stats }: { stats: GitHubStats }) {
   return (
     <div className="flex items-center justify-center">
       <StudioDisplay3D>
-        <div className="flex h-full w-full flex-col justify-between bg-[#faf9f5] p-6 sm:p-8">
+        <div className="flex h-full w-full flex-col justify-between bg-[#faf8f5] p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-[#141413]/10 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413]">
@@ -270,7 +281,7 @@ function GitHubView({ stats }: { stats: GitHubStats }) {
             href={stats.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf9f5] transition hover:bg-[#e85d2f]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf8f5] transition hover:bg-[#d95d39]"
           >
             <Flame className="h-3.5 w-3.5" />
             <span>Open GitHub Profile</span>

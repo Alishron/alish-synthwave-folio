@@ -46,7 +46,7 @@ const projects: Project[] = [
     ],
     github: "https://github.com/Alishron/AI_ELDER_CARE",
     preview: (
-      <div className="relative flex h-full w-full flex-col justify-between rounded-2xl border border-[#141413]/10 bg-[#faf9f5] p-5 shadow-inner">
+      <div className="relative flex h-full w-full flex-col justify-between rounded-2xl border border-[#141413]/10 bg-[#faf8f5] p-5 shadow-inner">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -79,7 +79,7 @@ const projects: Project[] = [
         </div>
 
         <div className="rounded-xl bg-white px-3.5 py-2.5 font-mono text-[11px] text-[#57554e] border border-[#141413]/8">
-          <span className="text-[#e85d2f] font-semibold">nova-lite ›</span>{" "}
+          <span className="text-[#d95d39] font-semibold">nova-lite ›</span>{" "}
           “No anomalies detected in living room feed. Evening check-in scheduled.”
         </div>
       </div>
@@ -147,7 +147,7 @@ const projects: Project[] = [
           <FileText className="h-4 w-4 text-[#2563eb]" />
         </div>
         <div className="mt-3 space-y-2 text-xs">
-          <div className="ml-auto w-fit rounded-xl bg-[#141413] px-3 py-1.5 text-[#faf9f5]">
+          <div className="ml-auto w-fit rounded-xl bg-[#141413] px-3 py-1.5 text-[#faf8f5]">
             Summarize key findings?
           </div>
           <div className="rounded-xl bg-white px-3 py-2 text-[#141413] shadow-xs">
@@ -199,6 +199,7 @@ function ProjectCard({ project, idx }: { project: Project; idx: number }) {
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.6, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
       data-cursor-hover
+      data-project-card
       className={`editorial-card group relative overflow-hidden rounded-3xl p-6 sm:p-8 transition-all hover:border-[#141413]/25 ${
         project.featured
           ? "md:col-span-2 grid gap-8 md:grid-cols-12 md:items-center"
@@ -235,7 +236,7 @@ function ProjectCard({ project, idx }: { project: Project; idx: number }) {
           {project.stack.map((t) => (
             <span
               key={t}
-              className="rounded-full border border-[#141413]/10 bg-[#faf9f5] px-2.5 py-1 text-[11px] font-medium text-[#141413]"
+              className="rounded-full border border-[#141413]/10 bg-[#faf8f5] px-2.5 py-1 text-[11px] font-medium text-[#141413]"
             >
               {t}
             </span>
@@ -248,7 +249,7 @@ function ProjectCard({ project, idx }: { project: Project; idx: number }) {
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-[#faf9f5] transition-colors hover:bg-[#e85d2f]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-[#faf8f5] transition-colors hover:bg-[#d95d39]"
           >
             <Github className="h-3.5 w-3.5" />
             <span>View Repository</span>
@@ -274,7 +275,7 @@ function ProjectCard({ project, idx }: { project: Project; idx: number }) {
 export function Projects() {
   return (
     <section id="projects" className="relative px-6 py-28">
-      <div className="mx-auto max-w-6xl">
+      <div className="studio-column">
         <SectionHeading
           index="04"
           eyebrow="Selected Work"

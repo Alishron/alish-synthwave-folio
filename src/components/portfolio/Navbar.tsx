@@ -42,7 +42,7 @@ export function Navbar() {
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
           </span>
           <span className="font-display text-sm font-bold tracking-tight text-[#141413]">
-            alish<span className="font-editorial italic text-base text-[#e85d2f]">.dev</span>
+            alish<span className="font-editorial italic text-base text-[#d95d39]">.dev</span>
           </span>
         </a>
 
@@ -64,7 +64,7 @@ export function Navbar() {
           <a
             href="#contact"
             data-cursor-hover
-            className="group inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-[#faf9f5] transition-all hover:bg-[#e85d2f]"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-[#faf8f5] transition-all hover:bg-[#d95d39]"
           >
             <span>Let's Talk</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -104,7 +104,7 @@ export function Navbar() {
                 <a
                   href="#contact"
                   onClick={() => setOpen(false)}
-                  className="mt-2 block rounded-xl bg-[#141413] px-3 py-2.5 text-center text-sm font-semibold text-[#faf9f5]"
+                  className="mt-2 block rounded-xl bg-[#141413] px-3 py-2.5 text-center text-sm font-semibold text-[#faf8f5]"
                 >
                   Let's Talk
                 </a>
