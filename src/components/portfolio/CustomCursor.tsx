@@ -15,8 +15,8 @@ export function CustomCursor() {
       const t = e.target as HTMLElement;
       setHovering(!!t.closest("a, button, [data-cursor-hover]"));
     };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseover", over);
+    window.addEventListener("mousemove", move, { passive: true });
+    window.addEventListener("mouseover", over, { passive: true });
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseover", over);
@@ -28,21 +28,20 @@ export function CustomCursor() {
   return (
     <>
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[100] h-2 w-2 rounded-full bg-primary mix-blend-difference"
+        className="pointer-events-none fixed left-0 top-0 z-[100] h-2 w-2 rounded-full bg-[#141413]"
         animate={{ x: pos.x - 4, y: pos.y - 4, scale: hovering ? 0 : 1 }}
         transition={{ type: "spring", stiffness: 800, damping: 35 }}
       />
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border border-primary/60"
+        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border border-[#141413]/35 bg-[#e85d2f]/5"
         animate={{
-          x: pos.x - (hovering ? 24 : 16),
-          y: pos.y - (hovering ? 24 : 16),
-          width: hovering ? 48 : 32,
-          height: hovering ? 48 : 32,
-          opacity: hovering ? 1 : 0.6,
+          x: pos.x - (hovering ? 22 : 15),
+          y: pos.y - (hovering ? 22 : 15),
+          width: hovering ? 44 : 30,
+          height: hovering ? 44 : 30,
+          opacity: hovering ? 1 : 0.65,
         }}
-        transition={{ type: "spring", stiffness: 250, damping: 25 }}
-        style={{ boxShadow: "0 0 24px rgba(56,189,248,0.5)" }}
+        transition={{ type: "spring", stiffness: 260, damping: 24 }}
       />
     </>
   );

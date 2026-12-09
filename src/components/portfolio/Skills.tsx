@@ -1,279 +1,135 @@
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-  useSpring,
-} from "motion/react";
-
-import { useRef } from "react";
-
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { SectionHeading } from "./SectionHeading";
 
-const skills = [
-   {
-    name: "Java",
-    color: "#f89820",
-    icon: "☕",
-  },
+type Category = "All" | "AI & ML" | "Frontend" | "Backend & Mobile" | "Infra";
 
-  {
-    name: "JavaScript",
-    color: "#f7df1e",
-    icon: "JS",
-  },
-
-  {
-    name: "React",
-    color: "#61dafb",
-    icon: "⚛",
-  },
-
-  {
-    name: "Next.js",
-    color: "#ffffff",
-    icon: "▲",
-  },
-
-  {
-    name: "Tailwind",
-    color: "#38bdf8",
-    icon: "TW",
-  },
-
-  {
-    name: "Python",
-    color: "#ffd43b",
-    icon: "Py",
-  },
-
- 
-
-  {
-    name: "Flutter",
-    color: "#42a5f5",
-    icon: "FL",
-  },
-
-  {
-    name: "FastAPI",
-    color: "#009688",
-    icon: "⚡",
-  },
-
-  {
-    name: "Node.js",
-    color: "#68a063",
-    icon: "⬢",
-  },
-
-  {
-    name: "Express",
-    color: "#bdbdbd",
-    icon: "EX",
-  },
-
-  {
-    name: "PostgreSQL",
-    color: "#336791",
-    icon: "DB",
-  },
-
-  {
-    name: "Firebase",
-    color: "#ffca28",
-    icon: "🔥",
-  },
-
-  {
-    name: "ChromaDB",
-    color: "#22d3ee",
-    icon: "CH",
-  },
-
-  {
-    name: "LangChain",
-    color: "#00c853",
-    icon: "LC",
-  },
-
-  {
-    name: "LangGraph",
-    color: "#a78bfa",
-    icon: "LG",
-  },
-
-  {
-    name: "TensorFlow",
-    color: "#ff6f00",
-    icon: "TF",
-  },
-
-  {
-    name: "OpenCV",
-    color: "#5c3ee8",
-    icon: "CV",
-  },
-
-  {
-    name: "FAISS",
-    color: "#00acc1",
-    icon: "FS",
-  },
-
-  {
-    name: "Docker",
-    color: "#2496ed",
-    icon: "DK",
-  },
-
-  {
-    name: "GitHub",
-    color: "#f0f0f0",
-    icon: "GH",
-  },
+const skills: { name: string; icon: string; cat: Exclude<Category, "All">; accent: string }[] = [
+  { name: "Python", icon: "🐍", cat: "AI & ML", accent: "#2563eb" },
+  { name: "LangChain", icon: "🦜", cat: "AI & ML", accent: "#15803d" },
+  { name: "LangGraph", icon: "🕸️", cat: "AI & ML", accent: "#7c3aed" },
+  { name: "TensorFlow", icon: "🧠", cat: "AI & ML", accent: "#e85d2f" },
+  { name: "OpenCV", icon: "👁️", cat: "AI & ML", accent: "#4f46e5" },
+  { name: "ChromaDB", icon: "🧬", cat: "AI & ML", accent: "#0891b2" },
+  { name: "FAISS", icon: "🔍", cat: "AI & ML", accent: "#0f766e" },
+  { name: "React", icon: "⚛️", cat: "Frontend", accent: "#0284c7" },
+  { name: "Next.js", icon: "▲", cat: "Frontend", accent: "#141413" },
+  { name: "JavaScript", icon: "JS", cat: "Frontend", accent: "#ca8a04" },
+  { name: "Tailwind", icon: "🌊", cat: "Frontend", accent: "#0ea5e9" },
+  { name: "Java", icon: "☕", cat: "Backend & Mobile", accent: "#ea580c" },
+  { name: "Flutter", icon: "📱", cat: "Backend & Mobile", accent: "#0284c7" },
+  { name: "FastAPI", icon: "⚡", cat: "Backend & Mobile", accent: "#059669" },
+  { name: "Node.js", icon: "⬢", cat: "Backend & Mobile", accent: "#16a34a" },
+  { name: "Express", icon: "EX", cat: "Backend & Mobile", accent: "#334155" },
+  { name: "PostgreSQL", icon: "🐘", cat: "Infra", accent: "#1d4ed8" },
+  { name: "Firebase", icon: "🔥", cat: "Infra", accent: "#d97706" },
+  { name: "Docker", icon: "🐳", cat: "Infra", accent: "#2563eb" },
+  { name: "GitHub", icon: "🐙", cat: "Infra", accent: "#141413" },
 ];
 
-function SkillCard({
-  name,
-  color,
-  icon,
-  idx,
-}: {
-  name: string;
-  color: string;
-  icon: string;
-  idx: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const rotateX = useSpring(
-    useTransform(y, [-50, 50], [10, -10]),
-    {
-      stiffness: 200,
-      damping: 20,
-    }
-  );
-
-  const rotateY = useSpring(
-    useTransform(x, [-50, 50], [-10, 10]),
-    {
-      stiffness: 200,
-      damping: 20,
-    }
-  );
-
-  const handleMove = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-
-    const rect = ref.current.getBoundingClientRect();
-
-    x.set(e.clientX - rect.left - rect.width / 2);
-    y.set(e.clientY - rect.top - rect.height / 2);
-  };
-
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.4,
-        delay: idx * 0.04,
-      }}
-      onMouseMove={handleMove}
-      onMouseLeave={reset}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-      }}
-      data-cursor-hover
-      className="glass group relative flex aspect-square flex-col items-center justify-center rounded-2xl p-6 transition-colors hover:border-primary/60"
-    >
-      <div
-        className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          boxShadow: `0 0 30px -2px ${color}66, inset 0 0 20px -8px ${color}66`,
-        }}
-      />
-
-      <div
-        className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl text-sm font-bold text-black"
-        style={{
-          background: `linear-gradient(135deg, ${color}, ${color}80)`,
-          boxShadow: `0 0 20px -4px ${color}`,
-          transform: "translateZ(20px)",
-        }}
-      >
-        {icon}
-      </div>
-
-      <span
-        className="text-sm font-medium text-foreground"
-        style={{
-          transform: "translateZ(10px)",
-        }}
-      >
-        {name}
-      </span>
-    </motion.div>
-  );
-}
+const categories: Category[] = ["All", "AI & ML", "Frontend", "Backend & Mobile", "Infra"];
 
 export function Skills() {
+  const [filter, setFilter] = useState<Category>("All");
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const ribbonX = useTransform(scrollYProgress, [0, 1], [60, -140]);
+
+  const visibleSkills =
+    filter === "All" ? skills : skills.filter((s) => s.cat === filter);
+
   return (
-    <section id="skills" className="relative px-6 py-32">
+    <section ref={sectionRef} id="skills" className="relative px-6 py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="Tech Stack"
-          title="Tools I love to build with"
-          subtitle="A modern stack tuned for speed, polish, and intelligence."
-        />
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading
+            index="02"
+            eyebrow="Tech Stack"
+            title="Tools I build"
+            emphasis="with."
+            subtitle="Tactile keycaps for the languages, frameworks, and AI stacks I reach for daily."
+          />
 
-       <div className="relative overflow-hidden py-4">
-  <motion.div
-    className="flex gap-4"
-    animate={{
-      x: ["0%", "-50%"],
-    }}
-    transition={{
-      repeat: Infinity,
-      ease: "linear",
-      duration: 25,
-    }}
-    whileHover={{
-      animationPlayState: "paused",
-    }}
-    style={{
-      width: "max-content",
-      perspective: 1000,
-    }}
-  >
-    {[...skills, ...skills].map((s, i) => (
-      <div
-        key={`${s.name}-${i}`}
-        className="w-[140px] shrink-0"
-      >
-        <SkillCard {...s} idx={i} />
-      </div>
-    ))}
-  </motion.div>
+          {/* Category Filter Tabs */}
+          <div className="mb-14 flex flex-wrap gap-1.5 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilter(cat)}
+                data-cursor-hover
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  filter === cat
+                    ? "bg-[#141413] text-[#faf9f5]"
+                    : "text-[#57554e] hover:text-[#141413]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
 
-  {/* Left Fade */}
-  <div className="pointer-events-none absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-background to-transparent" />
+        {/* Interactive 3D Tactile Keycap Grid */}
+        <motion.div
+          layout
+          className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 md:grid-cols-5"
+          style={{ perspective: 900 }}
+        >
+          {visibleSkills.map((s, idx) => (
+            <motion.button
+              layout
+              key={s.name}
+              type="button"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: (idx % 10) * 0.03 }}
+              whileHover={{ y: -4, rotateX: 6 }}
+              whileTap={{ y: 2, scale: 0.98 }}
+              data-cursor-hover
+              className="keycap-3d group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:border-[#141413]/25"
+            >
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-base font-bold shadow-xs transition-transform group-hover:scale-110"
+                style={{ color: s.accent }}
+              >
+                {s.icon}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate font-display text-sm font-bold text-[#141413]">
+                  {s.name}
+                </div>
+                <div className="truncate font-mono text-[10px] text-[#57554e]">
+                  {s.cat}
+                </div>
+              </div>
+            </motion.button>
+          ))}
+        </motion.div>
 
-  {/* Right Fade */}
-  <div className="pointer-events-none absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-background to-transparent" />
-</div>
+        {/* Scroll-linked kinetic typographic strip */}
+        <div className="mt-14 overflow-hidden border-y border-[#141413]/10 py-3.5">
+          <motion.div
+            style={{ x: ribbonX }}
+            className="flex w-max items-center gap-8 font-mono text-xs uppercase tracking-[0.22em] text-[#57554e]/75"
+          >
+            {Array.from({ length: 4 }).map((_, i) => (
+              <span key={i} className="flex items-center gap-8 whitespace-nowrap">
+                <span>AI Systems</span>
+                <span className="text-[#e85d2f]">✦</span>
+                <span>Full-Stack Web</span>
+                <span className="text-[#2563eb]">✦</span>
+                <span>Android & Flutter</span>
+                <span className="text-[#e85d2f]">✦</span>
+                <span>RAG Pipelines</span>
+                <span className="text-[#2563eb]">✦</span>
+              </span>
+            ))}
+          </motion.div>
+        </div>
       </div>
     </section>
   );

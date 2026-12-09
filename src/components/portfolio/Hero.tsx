@@ -1,19 +1,11 @@
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Download,
-  Code2,
-  Cpu,
-  Database,
-  Github,
-  Terminal,
-  Wifi,
-  Shield,
-} from "lucide-react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Download } from "lucide-react";
 import heroChar from "@/assets/hero-character.png";
+import { Hero3DCanvas } from "./Scene3D";
+import { StickerBadge } from "./StickerBadge";
+import { HandArrow, HandUnderline, TapeStrip } from "./HumanTouch";
 
-/* ── Roles ───────────────────────────────────────────────────────────── */
 const roles = [
   "AI & ML Engineer",
   "Full Stack Developer",
@@ -22,7 +14,6 @@ const roles = [
   "Backend Systems Builder",
 ];
 
-/* ── Terminal-style typewriter ────────────────────────────────────────── */
 function Typewriter() {
   const [text, setText] = useState("");
   const [i, setI] = useState(0);
@@ -30,7 +21,7 @@ function Typewriter() {
 
   useEffect(() => {
     const current = roles[i % roles.length];
-    const speed = del ? 38 : 78;
+    const speed = del ? 36 : 74;
     const timer = setTimeout(() => {
       if (!del) {
         const next = current.slice(0, text.length + 1);
@@ -39,406 +30,256 @@ function Typewriter() {
       } else {
         const next = current.slice(0, text.length - 1);
         setText(next);
-        if (next === "") { setDel(false); setI((v) => v + 1); }
+        if (next === "") {
+          setDel(false);
+          setI((v) => v + 1);
+        }
       }
     }, speed);
     return () => clearTimeout(timer);
   }, [text, del, i]);
 
   return (
-    <span className="font-mono">
-      <span className="text-primary/50 select-none">~/dev $ </span>
-      <span className="text-primary font-medium">{text}</span>
-      <span className="inline-block w-[9px] h-[1.1em] bg-primary ml-0.5 animate-pulse align-middle opacity-90" />
+    <span className="font-mono text-sm">
+      <span className="select-none text-[#57554e]/60">~/alish $ </span>
+      <span className="font-semibold text-[#2563eb]">{text}</span>
+      <span className="ml-0.5 inline-block h-[1.1em] w-[7px] animate-pulse bg-[#e85d2f] align-middle" />
     </span>
   );
 }
 
-/* ── 3-D tilt hook (mouse-tracked perspective) ────────────────────────── */
 function use3DTilt() {
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [12, -12]), { stiffness: 140, damping: 22 });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), { stiffness: 140, damping: 22 });
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [11, -11]), {
+    stiffness: 150,
+    damping: 22,
+  });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-11, 11]), {
+    stiffness: 150,
+    damping: 22,
+  });
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5);
     my.set((e.clientY - r.top) / r.height - 0.5);
   };
-  const onMouseLeave = () => { mx.set(0); my.set(0); };
+  const onMouseLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   return { rotateX, rotateY, onMouseMove, onMouseLeave };
 }
 
-/* ── HUD corner bracket ───────────────────────────────────────────────── */
-function HudCorner({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
-  const cls = {
-    tl: "top-2 left-2",
-    tr: "top-2 right-2 rotate-90",
-    bl: "bottom-2 left-2 -rotate-90",
-    br: "bottom-2 right-2 rotate-180",
-  }[pos];
-  return (
-    <div className={`absolute ${cls} w-5 h-5 opacity-60`}>
-      <svg viewBox="0 0 20 20" fill="none">
-        <path d="M0 10 L0 0 L10 0" stroke="rgba(56,189,248,0.9)" strokeWidth="1.5" />
-      </svg>
-    </div>
-  );
-}
-
-/* ── Floating tech chips ──────────────────────────────────────────────── */
-const chips = [
-  { Icon: Code2,    x: "6%",  y: "10%", delay: 0,   label: "CODE"  },
-  { Icon: Cpu,      x: "80%", y: "14%", delay: 0.8,  label: "CPU"   },
-  { Icon: Database, x: "8%",  y: "72%", delay: 1.6,  label: "DATA"  },
-  { Icon: Terminal, x: "83%", y: "68%", delay: 2.2,  label: "CLI"   },
-  { Icon: Github,   x: "48%", y: "3%",  delay: 1.2,  label: "GIT"   },
-  { Icon: Shield,   x: "1%",  y: "42%", delay: 1.9,  label: "SEC"   },
-  { Icon: Wifi,     x: "88%", y: "42%", delay: 0.5,  label: "NET"   },
-];
-
-/* ── Clip-path helper ─────────────────────────────────────────────────── */
-const bevel = (r = 8) =>
-  `polygon(${r}px 0, 100% 0, 100% calc(100% - ${r}px), calc(100% - ${r}px) 100%, 0 100%, 0 ${r}px)`;
-
-/* ═══════════════════════════════════════════════════════════════════════ */
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
   const tilt = use3DTilt();
-  const [glitch, setGlitch] = useState(false);
-
-  /* Random glitch pulse on the name */
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (Math.random() > 0.65) {
-        setGlitch(true);
-        setTimeout(() => setGlitch(false), 160);
-      }
-    }, 3200);
-    return () => clearInterval(id);
-  }, []);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
 
   return (
-    <section id="hero" className="relative min-h-screen flex items-center pt-32 pb-20 px-6">
-
-      {/* ── HUD top / bottom hairlines ─────────────────────────────────── */}
-      <div className="absolute inset-x-6 top-[88px] h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-      <div className="absolute inset-x-6 bottom-6 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-
-      {/* ── Main 2-col grid ────────────────────────────────────────────── */}
-      <div className="mx-auto grid max-w-7xl w-full items-center gap-12 lg:grid-cols-2">
-
-        {/* ─────────────────────────── LEFT ─────────────────────────────── */}
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="relative flex min-h-screen items-center px-6 pt-28 pb-20"
+    >
+      <motion.div
+        style={{ y: heroY, opacity: heroOpacity }}
+        className="mx-auto grid w-full max-w-6xl items-center gap-16 lg:grid-cols-12"
+      >
+        {/* LEFT COLUMN */}
         <motion.div
-          initial={{ opacity: 0, y: 32 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: "easeOut" }}
-          className="relative z-10"
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 lg:col-span-7"
         >
+          {/* Handwritten personal margin note */}
+          <div className="mb-5 flex items-center gap-2">
+            <span className="animate-wave text-xl">👋</span>
+            <span className="font-hand text-2xl font-semibold text-[#57554e] -rotate-1">
+              Hey! Welcome to my corner of the web
+            </span>
+            <HandArrow className="h-7 w-12 translate-y-2 text-[#e85d2f]" color="#e85d2f" />
+          </div>
 
-          {/* ── Name + glitch effect ───────────────────────────────────── */}
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
-            <span className="text-foreground">Hi, I'm </span>
-            <span
-              className="gradient-text relative inline-block"
-              style={{
-                textShadow: glitch
-                  ? "3px 0 rgba(56,189,248,0.9), -3px 0 rgba(236,72,153,0.8), 0 0 20px rgba(56,189,248,0.4)"
-                  : "none",
-                transform: glitch ? `translateX(${Math.random() > 0.5 ? 2 : -2}px)` : "none",
-                transition: "transform 0.04s, text-shadow 0.04s",
-              }}
-            >
+          {/* Editorial Headline */}
+          <h1 className="font-display text-5xl font-bold leading-[1.06] tracking-tight text-[#141413] sm:text-6xl lg:text-[4.25rem]">
+            <span>Hi, I'm </span>
+            <span className="font-editorial relative inline-block font-normal italic text-[#141413] text-[1.12em]">
               Alish Sahdev
-              {/* Glitch duplicate layers */}
-              {glitch && (
-                <>
-                  <span
-                    className="absolute inset-0 gradient-text pointer-events-none select-none"
-                    aria-hidden
-                    style={{ transform: "translateX(3px)", opacity: 0.4, clipPath: "inset(30% 0 50% 0)" }}
-                  >
-                    Alish Sahdev
-                  </span>
-                  <span
-                    className="absolute inset-0 gradient-text pointer-events-none select-none"
-                    aria-hidden
-                    style={{ transform: "translateX(-3px)", opacity: 0.4, clipPath: "inset(55% 0 15% 0)", filter: "hue-rotate(120deg)" }}
-                  >
-                    Alish Sahdev
-                  </span>
-                </>
-              )}
+              <HandUnderline className="absolute -bottom-1 left-0 h-3" color="#e85d2f" />
             </span>
           </h1>
 
-          {/* ── Terminal typewriter ─────────────────────────────────────── */}
-          <div
-            className="mt-6 text-lg sm:text-xl min-h-[2.8em] border-l-2 border-primary/60
-                       pl-3 pr-4 py-2 bg-black/30 rounded-r-sm"
-          >
+          {/* Terminal Ticker */}
+          <div className="mt-7 inline-flex items-center gap-3 rounded-xl border border-[#141413]/10 bg-white px-4 py-2.5 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <Typewriter />
           </div>
 
-          {/* Description */}
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+          {/* Bio Copy */}
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-[#57554e] sm:text-[17px]">
             Passionate about building intelligent AI systems and modern digital experiences,
             I work across full-stack web development and Android apps to create scalable
             products that are both impactful and visually refined.
           </p>
 
-          {/* ── CTA buttons ─────────────────────────────────────────────── */}
-          <div className="mt-10 flex flex-wrap items-center gap-4">
+          {/* Tactile Buttons */}
+          <div className="mt-9 flex flex-wrap items-center gap-4">
             <motion.a
               href="#projects"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ y: 1 }}
               data-cursor-hover
-              className="group relative inline-flex items-center gap-2 overflow-hidden
-                         px-6 py-3 text-sm font-semibold font-mono text-[#020810]"
-              style={{
-                background: "linear-gradient(135deg, rgba(56,189,248,1) 0%, rgba(34,211,238,0.85) 100%)",
-                clipPath: bevel(),
-                boxShadow: "0 0 35px -6px rgba(56,189,248,0.75), inset 0 0 20px rgba(255,255,255,0.1)",
-              }}
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#141413] px-6 py-3.5 text-sm font-semibold text-[#faf9f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#e85d2f]"
             >
-              <span className="relative z-10">./view_projects</span>
-              <ArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              <span className="absolute inset-0 animate-shimmer opacity-40" />
+              <span>Explore Work</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </motion.a>
 
             <motion.a
-              href="https://drive.google.com/file/d/1W6XO1RC0Y_9A7ynXyMVif5NHz-shtW4s/view?usp=drive_link"
+              href="https://drive.google.com/file/d/1g8ulzbdCiD8o5RdS5Q9OUl0fku_gpuBh/view?usp=drive_link"
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ y: 1 }}
               data-cursor-hover
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold font-mono
-                         text-foreground border border-primary/30 bg-black/40 transition-colors
-                         hover:border-primary/60 hover:bg-primary/5"
-              style={{ clipPath: bevel() }}
+              className="keycap-3d inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[#141413] transition-colors hover:bg-white"
             >
-              <Download className="h-4 w-4" />
-              resume.pdf
+              <Download className="h-4 w-4 text-[#2563eb]" />
+              <span>Resume.pdf</span>
             </motion.a>
           </div>
 
-          {/* ── HUD stats row ───────────────────────────────────────────── */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="mt-12 flex border border-primary/20 bg-black/25 font-mono overflow-hidden"
-            style={{ clipPath: bevel(6) }}
-          >
+          {/* Crisp Hairline Architectural Stats */}
+          <div className="mt-12 grid max-w-lg grid-cols-3 border-t border-b border-[#141413]/10 py-5">
             {[
-              { value: "10+", label: "PROJECTS" },
-              { value: "1+",  label: "YRS_EXP"  },
-              { value: "∞",   label: "CURIOSITY" },
-            ].map((s, i) => (
+              { value: "10+", label: "Shipped Projects" },
+              { value: "1+ Yr", label: "Industry & R&D" },
+              { value: "NITK '26", label: "Surathkal, IN" },
+            ].map((s, idx) => (
               <div
-                key={i}
-                className="flex-1 flex flex-col items-center py-4 border-r border-primary/20
-                           last:border-r-0 relative group hover:bg-primary/8 transition-colors cursor-default"
+                key={s.label}
+                className={`px-3 first:pl-0 last:pr-0 ${
+                  idx !== 2 ? "border-r border-[#141413]/10" : ""
+                }`}
               >
-                <span className="text-2xl font-bold text-primary" style={{ textShadow: "0 0 20px rgba(56,189,248,0.5)" }}>
+                <div className="font-display text-2xl font-bold tracking-tight text-[#141413]">
                   {s.value}
-                </span>
-                <span className="text-[10px] tracking-[0.2em] text-primary/45 mt-0.5">{s.label}</span>
-                <span className="absolute inset-x-0 bottom-0 h-px bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+                </div>
+                <div className="mt-1 font-mono text-[11px] text-[#57554e]">
+                  {s.label}
+                </div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </motion.div>
 
-        {/* ─────────────────────────── RIGHT ────────────────────────────── */}
+        {/* RIGHT COLUMN: 3D POLAROID STUDIO BADGE + CAD POLYHEDRON */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.82 }}
+          initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
-          className="relative flex items-center justify-center h-[500px] lg:h-[600px]"
-          style={{ perspective: "1100px" }}
+          transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex h-[470px] items-center justify-center lg:col-span-5 lg:h-[540px]"
+          style={{ perspective: "1200px" }}
           onMouseMove={tilt.onMouseMove}
           onMouseLeave={tilt.onMouseLeave}
         >
-          {/* 3D tilt wrapper */}
+          {/* Real-time 3D CAD Geometry behind Polaroid */}
+          <div className="pointer-events-none absolute -inset-12">
+            <Hero3DCanvas className="h-full w-full" />
+          </div>
+
           <motion.div
-            style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformStyle: "preserve-3d" }}
-            className="relative w-full h-full flex items-center justify-center"
+            style={{
+              rotateX: tilt.rotateX,
+              rotateY: tilt.rotateY,
+              transformStyle: "preserve-3d",
+            }}
+            className="relative flex items-center justify-center"
           >
-
-            {/* Radial glow behind character */}
-            <motion.div
-              animate={{ scale: [1, 1.12, 1], opacity: [0.45, 0.65, 0.45] }}
-              transition={{ duration: 5, repeat: Infinity }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            {/* Physical Polaroid Card */}
+            <div
+              className="editorial-card relative w-[300px] rotate-2 rounded-2xl bg-white p-4 pb-6 sm:w-[340px]"
+              style={{ transform: "translateZ(24px)" }}
             >
-              <div
-                className="h-[420px] w-[420px] rounded-full"
-                style={{ background: "radial-gradient(circle, rgba(56,189,248,0.45), transparent 68%)", filter: "blur(24px)" }}
-              />
-            </motion.div>
+              {/* Masking Tape Strip */}
+              <TapeStrip className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2" />
 
-            {/* Outer dashed ring */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              style={{ transform: "translateZ(-30px)" }}
-            >
-              <div
-                className="h-[520px] w-[520px] rounded-full border border-dashed border-primary/25"
-                style={{ boxShadow: "0 0 25px rgba(56,189,248,0.08)" }}
-              />
-            </motion.div>
-
-            {/* Inner solid ring */}
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            >
-              <div className="h-[390px] w-[390px] rounded-full border border-accent/25" />
-            </motion.div>
-
-            {/* Orbiting bright dots */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              style={{ transform: "translateZ(10px)" }}
-            >
-              <div className="relative h-[520px] w-[520px]">
-                {[0, 90, 180, 270].map((angle, k) => (
-                  <div
-                    key={k}
-                    className="absolute rounded-full"
-                    style={{
-                      width: k % 2 === 0 ? "8px" : "5px",
-                      height: k % 2 === 0 ? "8px" : "5px",
-                      top: "50%",
-                      left: "50%",
-                      transform: `rotate(${angle}deg) translateX(260px) translateY(-50%)`,
-                      background: k % 2 === 0 ? "rgba(56,189,248,1)" : "rgba(167,139,250,0.9)",
-                      boxShadow: k % 2 === 0
-                        ? "0 0 10px 3px rgba(56,189,248,0.8)"
-                        : "0 0 8px 2px rgba(167,139,250,0.7)",
-                    }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Secondary counter-orbit */}
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            >
-              <div className="relative h-[390px] w-[390px]">
-                {[45, 135, 225, 315].map((angle, k) => (
-                  <div
-                    key={k}
-                    className="absolute rounded-full bg-accent/70"
-                    style={{
-                      width: "4px",
-                      height: "4px",
-                      top: "50%",
-                      left: "50%",
-                      transform: `rotate(${angle}deg) translateX(195px) translateY(-50%)`,
-                      boxShadow: "0 0 6px rgba(34,211,238,0.6)",
-                    }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Floating tech chips */}
-            {chips.map(({ Icon, x, y, delay, label }, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1, y: [0, -14, 0] }}
-                transition={{
-                  opacity: { delay: 0.9 + delay * 0.18, duration: 0.4 },
-                  scale:   { delay: 0.9 + delay * 0.18, type: "spring", stiffness: 200 },
-                  y: { duration: 3.5 + idx * 0.3, repeat: Infinity, ease: "easeInOut", delay },
-                }}
-                className="absolute"
-                style={{ left: x, top: y }}
-              >
-                <div
-                  className="relative flex h-11 w-11 items-center justify-center
-                             border border-primary/35 bg-black/55 backdrop-blur-sm group cursor-default"
+              {/* Portrait Well */}
+              <div className="relative overflow-hidden rounded-xl bg-[#f3f1ec] pt-4">
+                <div className="paper-grid absolute inset-0 opacity-40" />
+                <img
+                  src={heroChar}
+                  alt="Alish Sahdev portrait"
+                  width={360}
+                  height={360}
+                  className="relative z-10 mx-auto h-[290px] w-auto select-none object-contain sm:h-[320px]"
                   style={{
-                    clipPath: bevel(5),
-                    boxShadow: "0 0 18px rgba(56,189,248,0.18), inset 0 0 12px rgba(56,189,248,0.06)",
+                    filter: "drop-shadow(0 16px 24px rgba(20, 20, 19, 0.16))",
                   }}
-                >
-                  <Icon className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                  {/* Scan line on chip */}
-                  <motion.div
-                    className="absolute inset-x-0 h-px bg-primary/40"
-                    animate={{ top: ["0%", "100%"] }}
-                    transition={{ duration: 2.5, repeat: Infinity, ease: "linear", delay: idx * 0.4 }}
-                  />
-                </div>
-                <div className="mt-1 text-center text-[9px] font-mono text-primary/50 tracking-widest">
-                  {label}
-                </div>
-              </motion.div>
-            ))}
+                />
+              </div>
 
-            {/* HUD corners on the right panel area */}
-            <div className="absolute inset-6 pointer-events-none">
-              <HudCorner pos="tl" />
-              <HudCorner pos="tr" />
-              <HudCorner pos="bl" />
-              <HudCorner pos="br" />
+              {/* Handwritten Polaroid Caption */}
+              <div className="mt-4 flex items-center justify-between px-1">
+                <span className="font-hand text-xl font-semibold text-[#141413]">
+                  building AI things ✦
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#57554e]">
+                  FIG. 01
+                </span>
+              </div>
             </div>
 
-            {/* Character image */}
-            <motion.img
-              src={heroChar}
-              alt="Alish Sahdev coding"
-              width={520}
-              height={520}
-              className="relative z-10 max-h-[520px] w-auto select-none"
-              style={{
-                filter: "drop-shadow(0 0 35px rgba(56,189,248,0.45)) drop-shadow(0 24px 48px rgba(0,0,0,0.6))",
-                transform: "translateZ(45px)",
-              }}
-            />
-
-            {/* Character scan line */}
-            <motion.div
-              className="absolute inset-x-[15%] z-20 h-[2px] pointer-events-none rounded-full"
-              style={{
-                background: "linear-gradient(90deg, transparent, rgba(56,189,248,0.5), transparent)",
-                boxShadow: "0 0 8px rgba(56,189,248,0.3)",
-              }}
-              animate={{ top: ["12%", "88%", "12%"] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-
-            {/* Data readout chip – bottom of character */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.2 }}
-              className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20
-                         flex items-center gap-2 px-3 py-1.5 font-mono text-[10px]
-                         border border-primary/30 bg-black/60 backdrop-blur-sm text-primary/70 whitespace-nowrap"
-              style={{ clipPath: bevel(5) }}
+            {/* Tactile Die-Cut Vinyl Stickers floating in 3D space */}
+            <div
+              className="absolute -top-5 -left-6 z-20"
+              style={{ transform: "translateZ(55px)" }}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              SYSTEM ONLINE
-            </motion.div>
+              <StickerBadge
+                emote="☕"
+                label="Chai & Code (click!)"
+                rotate={-8}
+                tone="warm"
+                interactive
+              />
+            </div>
+
+            <div
+              className="absolute top-1/2 -right-8 z-20"
+              style={{ transform: "translateZ(65px)" }}
+            >
+              <StickerBadge
+                emote="🧠"
+                label="LLM & RAG"
+                rotate={6}
+                tone="blue"
+              />
+            </div>
+
+            <div
+              className="absolute -bottom-5 -left-4 z-20"
+              style={{ transform: "translateZ(60px)" }}
+            >
+              <StickerBadge
+                emote="🚀"
+                label="Ship Fast"
+                rotate={-4}
+                tone="emerald"
+                interactive
+              />
+            </div>
           </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

@@ -1,8 +1,23 @@
 import { motion } from "motion/react";
-import { Award } from "lucide-react";
+import { Award, ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 
-const certs = [
+type Cert = {
+  title: string;
+  org: string;
+  year?: string;
+  url?: string;
+};
+
+const certs: Cert[] = [
+  {
+    title: "AWS Certified Generative AI – Professional",
+    org: "Amazon Web Services",
+  },
+  {
+    title: "AWS Certified Data Engineer – Associate",
+    org: "Amazon Web Services",
+  },
   {
     title: "AWS Certified Developer – Associate",
     org: "Amazon Web Services",
@@ -16,22 +31,39 @@ const certs = [
 
 export function Certifications() {
   return (
-    <section id="certifications" className="relative px-6 py-32">
+    <section id="certifications" className="relative px-6 py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="Credentials" title="Certifications & Learning" />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading
+          index="06"
+          eyebrow="Credentials"
+          title="Certifications &"
+          emphasis="learning."
+          subtitle="Verified cloud architecture credentials and specialized engineering tracks."
+        />
+        <div className="grid gap-4 md:grid-cols-2">
           {certs.map((c, i) => {
             const cardContent = (
               <>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 group-hover:ring-primary/60 transition">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf9f5]">
                   <Award className="h-5 w-5" />
                 </div>
-                <div className="min-w-0">
-                  <div className="font-medium truncate">{c.title}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {c.org} · {c.year}
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-display text-base font-bold text-[#141413]">
+                    {c.title}
+                  </div>
+                  <div className="mt-1 flex items-center gap-2 font-mono text-xs text-[#57554e]">
+                    <span>{c.org}</span>
+                    {c.year && (
+                      <>
+                        <span>·</span>
+                        <span>{c.year}</span>
+                      </>
+                    )}
                   </div>
                 </div>
+                {c.url && (
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#57554e] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#e85d2f]" />
+                )}
               </>
             );
 
@@ -46,9 +78,9 @@ export function Certifications() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.06 }}
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -3 }}
                   data-cursor-hover
-                  className="glass group flex items-center gap-4 rounded-2xl p-5 hover:border-primary/40 transition-colors"
+                  className="editorial-card group flex items-center gap-4 rounded-2xl p-5 transition-all hover:border-[#141413]/25"
                 >
                   {cardContent}
                 </motion.a>
@@ -62,9 +94,9 @@ export function Certifications() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.06 }}
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -3 }}
                 data-cursor-hover
-                className="glass group flex items-center gap-4 rounded-2xl p-5 hover:border-primary/40 transition-colors"
+                className="editorial-card group flex items-center gap-4 rounded-2xl p-5 transition-all hover:border-[#141413]/25"
               >
                 {cardContent}
               </motion.div>

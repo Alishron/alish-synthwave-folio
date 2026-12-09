@@ -1,28 +1,34 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Send, Github, Linkedin, Mail } from "lucide-react";
+import { Send, Github, Linkedin, Mail, CheckCircle2, ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
+import { StickerBadge } from "./StickerBadge";
 
 function FloatingInput({
   label,
   type = "text",
   textarea,
+  value,
+  onChange,
 }: {
   label: string;
   type?: string;
   textarea?: boolean;
+  value: string;
+  onChange: (v: string) => void;
 }) {
-  const [val, setVal] = useState("");
   const [focus, setFocus] = useState(false);
-  const active = focus || val.length > 0;
+  const active = focus || value.length > 0;
 
   const cls =
-    "peer w-full bg-transparent text-foreground outline-none transition-all border-0 focus:ring-0";
+    "peer w-full bg-transparent text-[#141413] outline-none transition-all border-0 focus:ring-0";
   return (
-    <div className="glass relative rounded-2xl px-4 pt-6 pb-2 transition-colors focus-within:border-primary/60">
+    <div className="editorial-card relative rounded-2xl px-4 pt-6 pb-2.5 transition-all focus-within:border-[#141413]/40">
       <label
         className={`pointer-events-none absolute left-4 transition-all ${
-          active ? "top-2 text-xs text-primary" : "top-4 text-sm text-muted-foreground"
+          active
+            ? "top-2 text-xs font-semibold text-[#e85d2f]"
+            : "top-4 text-sm text-[#57554e]"
         }`}
       >
         {label}
@@ -30,19 +36,19 @@ function FloatingInput({
       {textarea ? (
         <textarea
           rows={4}
-          value={val}
+          value={value}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
-          onChange={(e) => setVal(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           className={cls + " resize-none"}
         />
       ) : (
         <input
           type={type}
-          value={val}
+          value={value}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
-          onChange={(e) => setVal(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           className={cls}
         />
       )}
@@ -51,69 +57,128 @@ function FloatingInput({
 }
 
 export function Contact() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name || "Visitor"}`);
+    const body = encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`);
+    window.open(`mailto:sahdevalish0@gmail.com?subject=${subject}&body=${body}`, "_blank");
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+  };
+
   return (
-    <section id="contact" className="relative px-6 py-32">
+    <section id="contact" className="relative px-6 py-28">
       <div className="mx-auto max-w-5xl">
         <SectionHeading
+          index="07"
           eyebrow="Get in touch"
-          title="Let's build something great"
-          subtitle="Open to internships, collaborations and ambitious side projects."
+          title="Let's build something"
+          emphasis="memorable."
+          subtitle="Open to internships, collaborations, and ambitious side projects."
         />
 
         <div className="grid gap-8 md:grid-cols-5">
           <motion.form
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            onSubmit={(e) => e.preventDefault()}
-            className="md:col-span-3 space-y-4"
+            onSubmit={handleSubmit}
+            className="space-y-4 md:col-span-3"
           >
-            <FloatingInput label="Your Name" />
-            <FloatingInput label="Email" type="email" />
-            <FloatingInput label="Message" textarea />
+            <FloatingInput label="Your Name" value={name} onChange={setName} />
+            <FloatingInput label="Email" type="email" value={email} onChange={setEmail} />
+            <FloatingInput label="Message" textarea value={message} onChange={setMessage} />
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ y: 1 }}
               data-cursor-hover
               type="submit"
-              className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary px-6 py-4 text-sm font-semibold text-primary-foreground"
-              style={{ boxShadow: "0 0 40px -8px rgba(56,189,248,0.6)" }}
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#141413] px-6 py-4 text-sm font-semibold text-[#faf9f5] shadow-lg shadow-[#141413]/15 transition-colors hover:bg-[#e85d2f]"
             >
-              <span className="relative z-10">Send Message</span>
-              <Send className="relative z-10 h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
-              <span className="absolute inset-0 animate-shimmer opacity-60" />
+              {sent ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Draft Opened in Mail App</span>
+                </>
+              ) : (
+                <>
+                  <span>Send Message</span>
+                  <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5" />
+                </>
+              )}
             </motion.button>
           </motion.form>
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="md:col-span-2 space-y-3"
+            transition={{ duration: 0.6, delay: 0.12 }}
+            className="flex flex-col justify-between space-y-3.5 md:col-span-2"
           >
-            {[
-              { Icon: Mail, label: "Email", value: "sahdevalish0@gmail.com", href: "mailto:sahdevalish0@gmail.com" },
-              { Icon: Github, label: "GitHub", value: "@Alishron", href: "https://github.com/Alishron" },
-              { Icon: Linkedin, label: "LinkedIn", value: "Alish Sahdev", href: "https://www.linkedin.com/in/alishron1322/" },
-            ].map(({ Icon, label, value, href }) => (
-              <a
-                key={label}
-                href={href}
-                data-cursor-hover
-                className="glass group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/40 transition-colors"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 group-hover:ring-primary/60 transition">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs text-muted-foreground">{label}</div>
-                  <div className="font-medium truncate">{value}</div>
-                </div>
-              </a>
-            ))}
-          
+            <div className="space-y-3">
+              {[
+                {
+                  Icon: Mail,
+                  label: "Email",
+                  value: "sahdevalish0@gmail.com",
+                  href: "mailto:sahdevalish0@gmail.com",
+                },
+                {
+                  Icon: Github,
+                  label: "GitHub",
+                  value: "@Alishron",
+                  href: "https://github.com/Alishron",
+                },
+                {
+                  Icon: Linkedin,
+                  label: "LinkedIn",
+                  value: "Alish Sahdev",
+                  href: "https://www.linkedin.com/in/alishron1322/",
+                },
+              ].map(({ Icon, label, value, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  data-cursor-hover
+                  className="editorial-card group flex items-center gap-4 rounded-2xl p-4 transition-all hover:border-[#141413]/25"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413] transition-colors group-hover:bg-[#141413] group-hover:text-[#faf9f5]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-mono text-[11px] text-[#57554e]">{label}</div>
+                    <div className="truncate text-sm font-semibold text-[#141413]">
+                      {value}
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[#57554e] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-dashed border-[#141413]/15 bg-[#f3f1ec]/60 p-5">
+              <p className="font-hand text-xl text-[#141413]">
+                “Always happy to chat about AI engineering, startups, or good coffee.”
+              </p>
+              <div className="mt-3">
+                <StickerBadge
+                  emote="✌️"
+                  label="Say Hi (Click for emotes!)"
+                  rotate={-1.5}
+                  tone="warm"
+                  interactive
+                />
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

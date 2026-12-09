@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { ExternalLink, Code2, Github } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { ExternalLink, Code2, Github, Trophy, Flame, GitBranch } from "lucide-react";
 import { SectionHeading } from "./SectionHeading";
 
 type LeetCodeStats = {
@@ -11,7 +12,7 @@ type LeetCodeStats = {
   ranking: number;
   reputation: number;
   submissionCount: number;
-  profileUrl?: string;
+  profileUrl: string;
 };
 
 type GitHubStats = {
@@ -19,23 +20,13 @@ type GitHubStats = {
   publicRepos: number;
   followers: number;
   following: number;
-  totalStars: number;
-  profileUrl?: string;
+  profileUrl: string;
 };
 
 const LEETCODE_USERNAME = "sahdevalish0";
 const GITHUB_USERNAME = "Alishron";
 const LEETCODE_API_URL = `https://leetcode-stats-api.vercel.app/${LEETCODE_USERNAME}`;
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}`;
-
-function statLabel(value: number | string, label: string) {
-  return (
-    <div className="glass flex flex-col items-center justify-center rounded-3xl p-5 text-center">
-      <div className="text-3xl font-semibold text-primary">{value}</div>
-      <div className="mt-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">{label}</div>
-    </div>
-  );
-}
 
 export function Programming() {
   const [selectedTab, setSelectedTab] = useState<"leetcode" | "github">("leetcode");
@@ -47,51 +38,47 @@ export function Programming() {
   useEffect(() => {
     async function fetchAllStats() {
       try {
-        // Fetch LeetCode Stats
-        const leetcodeResponse = await fetch(LEETCODE_API_URL);
-        if (!leetcodeResponse.ok) {
-          throw new Error(`LeetCode API request failed (${leetcodeResponse.status})`);
+        const [leetcodeResponse, githubResponse] = await Promise.all([
+          fetch(LEETCODE_API_URL),
+          fetch(GITHUB_API_URL),
+        ]);
+
+        if (leetcodeResponse.ok) {
+          const leetcodeData = await leetcodeResponse.json();
+          const totalSubmissionEntry = Array.isArray(leetcodeData.totalSubmissionNum)
+            ? leetcodeData.totalSubmissionNum.find((entry: { difficulty?: string }) => entry.difficulty === "All")
+            : Array.isArray(leetcodeData.totalSubmissions)
+            ? leetcodeData.totalSubmissions.find((entry: { difficulty?: string }) => entry.difficulty === "All")
+            : undefined;
+
+          setLeetcodeStats({
+            username: LEETCODE_USERNAME,
+            totalSolved: Number(leetcodeData.totalSolved ?? 0),
+            easySolved: Number(leetcodeData.easySolved ?? 0),
+            mediumSolved: Number(leetcodeData.mediumSolved ?? 0),
+            hardSolved: Number(leetcodeData.hardSolved ?? 0),
+            ranking: Number(leetcodeData.ranking ?? 0),
+            reputation: Number(leetcodeData.reputation ?? 0),
+            submissionCount: Number(totalSubmissionEntry?.submissions ?? 0),
+            profileUrl: `https://leetcode.com/${LEETCODE_USERNAME}`,
+          });
         }
 
-        const leetcodeData = await leetcodeResponse.json();
-        const totalSubmissionEntry = Array.isArray(leetcodeData.totalSubmissionNum)
-          ? leetcodeData.totalSubmissionNum.find((entry: any) => entry.difficulty === "All")
-          : Array.isArray(leetcodeData.totalSubmissions)
-          ? leetcodeData.totalSubmissions.find((entry: any) => entry.difficulty === "All")
-          : undefined;
-
-        const totalSubmissions = Number(totalSubmissionEntry?.submissions ?? 0);
-        const totalSolved = Number(leetcodeData.totalSolved ?? 0);
-
-        setLeetcodeStats({
-          username: LEETCODE_USERNAME,
-          totalSolved,
-          easySolved: Number(leetcodeData.easySolved ?? 0),
-          mediumSolved: Number(leetcodeData.mediumSolved ?? 0),
-          hardSolved: Number(leetcodeData.hardSolved ?? 0),
-          ranking: Number(leetcodeData.ranking ?? 0),
-          reputation: Number(leetcodeData.reputation ?? 0),
-          submissionCount: totalSubmissions,
-          profileUrl: `https://leetcode.com/${LEETCODE_USERNAME}`,
-        });
-
-        // Fetch GitHub Stats
-        const githubResponse = await fetch(GITHUB_API_URL);
-        if (!githubResponse.ok) {
-          throw new Error(`GitHub API request failed (${githubResponse.status})`);
+        if (githubResponse.ok) {
+          const githubData = await githubResponse.json();
+          setGithubStats({
+            username: GITHUB_USERNAME,
+            publicRepos: githubData.public_repos ?? 0,
+            followers: githubData.followers ?? 0,
+            following: githubData.following ?? 0,
+            profileUrl: `https://github.com/${GITHUB_USERNAME}`,
+          });
         }
 
-        const githubData = await githubResponse.json();
-        setGithubStats({
-          username: GITHUB_USERNAME,
-          publicRepos: githubData.public_repos ?? 0,
-          followers: githubData.followers ?? 0,
-          following: githubData.following ?? 0,
-          totalStars: 0, // We'd need to fetch repos to get total stars
-          profileUrl: `https://github.com/${GITHUB_USERNAME}`,
-        });
+        if (!leetcodeResponse.ok && !githubResponse.ok) {
+          throw new Error("Unable to reach coding profile APIs right now.");
+        }
       } catch (err) {
-        console.error(err);
         setError(
           err instanceof Error
             ? err.message
@@ -106,53 +93,63 @@ export function Programming() {
   }, []);
 
   return (
-    <section id="programming" className="relative px-6 py-32">
+    <section id="programming" className="relative px-6 py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="Programming"
-          title="Coding Stats"
-          subtitle="A real-time view of my algorithm practice and coding presence."
-        />
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading
+            index="05"
+            eyebrow="Programming"
+            title="Live coding"
+            emphasis="telemetry."
+            subtitle="Real-time metrics pulled directly from my LeetCode and GitHub profiles."
+          />
 
-        {/* Tab Selection Buttons */}
-        <div className="mb-8 flex gap-4 justify-center">
-          <button
-            onClick={() => setSelectedTab("leetcode")}
-            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold transition ${
-              selectedTab === "leetcode"
-                ? "bg-primary text-primary-foreground shadow-lg"
-                : "bg-white/10 text-muted-foreground hover:bg-white/20"
-            }`}
-          >
-            <Code2 className="h-5 w-5" />
-            LeetCode
-          </button>
-          <button
-            onClick={() => setSelectedTab("github")}
-            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold transition ${
-              selectedTab === "github"
-                ? "bg-primary text-primary-foreground shadow-lg"
-                : "bg-white/10 text-muted-foreground hover:bg-white/20"
-            }`}
-          >
-            <Github className="h-5 w-5" />
-            GitHub
-          </button>
+          {/* Physical Switch Tabs */}
+          <div className="mb-14 flex gap-2 rounded-2xl border border-[#141413]/10 bg-white p-1.5 shadow-sm self-start md:self-end">
+            <button
+              onClick={() => setSelectedTab("leetcode")}
+              data-cursor-hover
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                selectedTab === "leetcode"
+                  ? "bg-[#141413] text-[#faf9f5]"
+                  : "text-[#57554e] hover:text-[#141413]"
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              <span>LeetCode</span>
+            </button>
+            <button
+              onClick={() => setSelectedTab("github")}
+              data-cursor-hover
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                selectedTab === "github"
+                  ? "bg-[#141413] text-[#faf9f5]"
+                  : "text-[#57554e] hover:text-[#141413]"
+              }`}
+            >
+              <Github className="h-3.5 w-3.5" />
+              <span>GitHub</span>
+            </button>
+          </div>
         </div>
 
         {loading ? (
-          <div className="glass col-span-full rounded-3xl p-12 text-center text-sm text-muted-foreground">
-            Loading stats...
+          <div className="editorial-card mx-auto max-w-md rounded-3xl p-12 text-center font-mono text-xs text-[#57554e]">
+            Fetching live stats...
           </div>
-        ) : error ? (
-          <div className="glass col-span-full rounded-3xl p-12 text-center text-sm text-destructive">
+        ) : error && !leetcodeStats && !githubStats ? (
+          <div className="editorial-card mx-auto max-w-md rounded-3xl p-10 text-center text-sm text-[#dc2626]">
             {error}
           </div>
         ) : selectedTab === "leetcode" && leetcodeStats ? (
           <LeetCodeView stats={leetcodeStats} />
         ) : selectedTab === "github" && githubStats ? (
           <GitHubView stats={githubStats} />
-        ) : null}
+        ) : (
+          <div className="editorial-card mx-auto max-w-md rounded-3xl p-10 text-center text-sm text-[#57554e]">
+            Profile data unavailable right now.
+          </div>
+        )}
       </div>
     </section>
   );
@@ -161,45 +158,62 @@ export function Programming() {
 function LeetCodeView({ stats }: { stats: LeetCodeStats }) {
   return (
     <div className="flex items-center justify-center">
-      <ComputerScreen>
-        <div className="h-full w-full overflow-hidden rounded-lg bg-gradient-to-br from-slate-900 to-slate-800 p-10 flex flex-col justify-between">
-          {/* Header */}
-          <div className="text-center">
-            <h3 className="text-4xl font-bold text-primary mb-2">LeetCode</h3>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">@{stats.username}</p>
-          </div>
-
-          {/* Main Stats - Larger & Cleaner */}
-          <div className="space-y-8 text-center flex-grow flex flex-col justify-center">
-            <div>
-              <div className="text-6xl font-bold text-primary mb-2">{stats.totalSolved}</div>
-              <div className="text-sm uppercase tracking-widest text-muted-foreground">Problems Solved</div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <div className="text-4xl font-bold text-primary mb-1">{stats.ranking > 0 ? `#${stats.ranking}` : '—'}</div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Ranking</div>
+      <StudioDisplay3D>
+        <div className="flex h-full w-full flex-col justify-between bg-[#faf9f5] p-6 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[#141413]/10 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+                <Trophy className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary mb-1">{stats.submissionCount}</div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Submissions</div>
+                <h3 className="font-display text-base font-bold text-[#141413]">LeetCode</h3>
+                <p className="font-mono text-[11px] text-[#57554e]">@{stats.username}</p>
+              </div>
+            </div>
+            <span className="font-hand text-lg font-semibold text-[#e85d2f] -rotate-2">
+              problem solving ☕
+            </span>
+          </div>
+
+          <div className="my-5 text-center">
+            <div className="font-display text-5xl font-bold tracking-tight text-[#141413] sm:text-6xl">
+              {stats.totalSolved}
+            </div>
+            <div className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#57554e]">
+              Problems Solved
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-[#141413]/10 bg-white p-3.5">
+                <div className="font-display text-xl font-bold text-[#2563eb]">
+                  {stats.ranking > 0 ? `#${stats.ranking}` : "—"}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#57554e]">
+                  Global Rank
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[#141413]/10 bg-white p-3.5">
+                <div className="font-display text-xl font-bold text-[#141413]">
+                  {stats.submissionCount}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#57554e]">
+                  Submissions
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Footer Button */}
           <a
             href={stats.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full justify-center items-center gap-2 rounded-lg bg-primary px-4 py-3 text-xs font-semibold text-primary-foreground transition hover:opacity-90"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf9f5] transition hover:bg-[#e85d2f]"
           >
-            <ExternalLink className="h-4 w-4" />
-            View Profile
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Open LeetCode Profile</span>
           </a>
         </div>
-      </ComputerScreen>
+      </StudioDisplay3D>
     </div>
   );
 }
@@ -207,61 +221,113 @@ function LeetCodeView({ stats }: { stats: LeetCodeStats }) {
 function GitHubView({ stats }: { stats: GitHubStats }) {
   return (
     <div className="flex items-center justify-center">
-      <ComputerScreen>
-        <div className="h-full w-full overflow-hidden rounded-lg bg-gradient-to-br from-slate-900 to-slate-800 p-10 flex flex-col justify-between">
-          {/* Header */}
-          <div className="text-center">
-            <h3 className="text-4xl font-bold text-primary mb-2">GitHub</h3>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">@{stats.username}</p>
-          </div>
-
-          {/* Main Stats - Larger & Cleaner */}
-          <div className="space-y-8 text-center flex-grow flex flex-col justify-center">
-            <div>
-              <div className="text-6xl font-bold text-primary mb-2">{stats.publicRepos}</div>
-              <div className="text-sm uppercase tracking-widest text-muted-foreground">Repositories</div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <div className="text-4xl font-bold text-primary mb-1">{stats.followers}</div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Followers</div>
+      <StudioDisplay3D>
+        <div className="flex h-full w-full flex-col justify-between bg-[#faf9f5] p-6 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[#141413]/10 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f3f1ec] text-[#141413]">
+                <GitBranch className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary mb-1">{stats.following}</div>
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Following</div>
+                <h3 className="font-display text-base font-bold text-[#141413]">GitHub</h3>
+                <p className="font-mono text-[11px] text-[#57554e]">@{stats.username}</p>
+              </div>
+            </div>
+            <span className="font-hand text-lg font-semibold text-[#2563eb] rotate-2">
+              open source ⚡
+            </span>
+          </div>
+
+          <div className="my-5 text-center">
+            <div className="font-display text-5xl font-bold tracking-tight text-[#141413] sm:text-6xl">
+              {stats.publicRepos}
+            </div>
+            <div className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#57554e]">
+              Public Repositories
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-[#141413]/10 bg-white p-3.5">
+                <div className="font-display text-xl font-bold text-[#2563eb]">
+                  {stats.followers}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#57554e]">
+                  Followers
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[#141413]/10 bg-white p-3.5">
+                <div className="font-display text-xl font-bold text-[#141413]">
+                  {stats.following}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#57554e]">
+                  Following
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Footer Button */}
           <a
             href={stats.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full justify-center items-center gap-2 rounded-lg bg-primary px-4 py-3 text-xs font-semibold text-primary-foreground transition hover:opacity-90"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-xs font-semibold text-[#faf9f5] transition hover:bg-[#e85d2f]"
           >
-            <ExternalLink className="h-4 w-4" />
-            View Profile
+            <Flame className="h-3.5 w-3.5" />
+            <span>Open GitHub Profile</span>
           </a>
         </div>
-      </ComputerScreen>
+      </StudioDisplay3D>
     </div>
   );
 }
 
-function ComputerScreen({ children }: { children: React.ReactNode }) {
+function StudioDisplay3D({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-140, 140], [7, -7]), {
+    stiffness: 150,
+    damping: 20,
+  });
+  const rotateY = useSpring(useTransform(mx, [-140, 140], [-7, 7]), {
+    stiffness: 150,
+    damping: 20,
+  });
+
+  const onMove = (e: React.MouseEvent) => {
+    if (!ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set(e.clientX - r.left - r.width / 2);
+    my.set(e.clientY - r.top - r.height / 2);
+  };
+
   return (
-    <div className="relative w-full max-w-sm">
-      {/* Monitor Bezel */}
-      <div className="rounded-2xl border-8 border-gray-700 bg-black shadow-2xl" style={{aspectRatio: "16/10"}}>
-        {/* Screen */}
-        {children}
-      </div>
-      
-      {/* Stand */}
-      <div className="mx-auto mt-2 h-3 w-2/3 rounded-b-lg bg-gradient-to-r from-gray-600 to-gray-700"></div>
-      <div className="mx-auto h-8 w-1/3 rounded-b-2xl bg-gradient-to-r from-gray-700 to-gray-800"></div>
-    </div>
+    <motion.div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      style={{ perspective: 1100 }}
+      className="w-full max-w-md"
+    >
+      <motion.div
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="relative"
+      >
+        <div
+          className="overflow-hidden rounded-[2rem] border-[6px] border-[#e6e3db] bg-white shadow-2xl shadow-[#141413]/10"
+          style={{ minHeight: "340px" }}
+        >
+          {children}
+        </div>
+        <div className="mx-auto h-5 w-16 bg-gradient-to-b from-[#d6d3c9] to-[#e6e3db]" />
+        <div className="mx-auto h-2.5 w-36 rounded-full bg-[#d6d3c9] shadow-sm" />
+      </motion.div>
+    </motion.div>
   );
 }
