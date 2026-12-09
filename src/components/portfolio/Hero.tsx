@@ -241,7 +241,7 @@ export function Hero() {
 
             {/* Tactile Die-Cut Vinyl Stickers floating in 3D space */}
             <div
-              className="absolute -top-5 -left-6 z-20"
+              className="absolute -top-5 -left-2 sm:-left-6 z-20"
               style={{ transform: "translateZ(55px)" }}
             >
               <StickerBadge
@@ -254,7 +254,7 @@ export function Hero() {
             </div>
 
             <div
-              className="absolute top-1/2 -right-8 z-20"
+              className="absolute top-1/2 -right-2 sm:-right-8 z-20"
               style={{ transform: "translateZ(65px)" }}
             >
               <StickerBadge
@@ -266,7 +266,7 @@ export function Hero() {
             </div>
 
             <div
-              className="absolute -bottom-5 -left-4 z-20"
+              className="absolute -bottom-5 -left-2 sm:-left-4 z-20"
               style={{ transform: "translateZ(60px)" }}
             >
               <StickerBadge
