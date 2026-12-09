@@ -140,7 +140,7 @@ export function Contact() {
                   Icon: Linkedin,
                   label: "LinkedIn",
                   value: "Alish Sahdev",
-                  href: "https://www.linkedin.com/in/alishron1322/",
+                  href: "https://www.linkedin.com/in/alishsahdev/",
                 },
               ].map(({ Icon, label, value, href }) => (
                 <a
